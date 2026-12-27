@@ -4,6 +4,7 @@
 [![Truth Gate](https://github.com/BenFrohman/verified-wasm-packet-filter-lean/actions/workflows/truth-gate.yml/badge.svg)](https://github.com/BenFrohman/verified-wasm-packet-filter-lean/actions/workflows/truth-gate.yml)
 [![C++17 and Python CI](https://github.com/BenFrohman/verified-wasm-packet-filter-lean/actions/workflows/cpp-python-ci.yml/badge.svg)](https://github.com/BenFrohman/verified-wasm-packet-filter-lean/actions/workflows/cpp-python-ci.yml)
 [![Citation check](https://github.com/BenFrohman/verified-wasm-packet-filter-lean/actions/workflows/citation-check.yml/badge.svg)](https://github.com/BenFrohman/verified-wasm-packet-filter-lean/actions/workflows/citation-check.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25690887.svg)](https://doi.org/10.5281/zenodo.25690887)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
 A self-contained Lean 4 (`leanprover/lean4:v4.26.0`) formalization of a canonical 15-opcode WebAssembly-subset binary wire parser, static stack-type validator, and linear-time packet filter virtual machine, accompanied by a zero-allocation C++17 reference implementation, a Python CLI and differential fuzzing suite, and a 5-page LaTeX preprint.
@@ -16,7 +17,7 @@ Every theorem in `VerifiedWasmFilter` is proved with zero `sorry`, zero `admit`,
 - **Static Bytecode Validator (`VerifiedWasmFilter/Validator.lean`, 7 theorems):** Forward abstract-interpretation stack-type inference paired with a decidable certificate checker (`checkTable`) enforcing field index bounds, operand types, forward jump targets, and maximum stack height `maxStack`.
 - **Small-Step VM & Safety Guarantees (`VerifiedWasmFilter/VM.lean`, `VerifiedWasmFilter/Safety.lean`, 12 theorems):** Strict forward PC progression (`step_pc_strictly_increases`), zero runtime traps (`validated_never_traps`, `validated_no_trap_reason`), linear-time termination in at most `L` steps (`validated_terminates_linear`), excess-fuel independence (`validated_fuel_independent`), bounded operand stack height `<= maxStack` across all reachable states (`validated_stack_bounded`), determinism (`exec_deterministic`), and end-to-end wire round-trip preservation (`wire_roundtrip_exec_safe`).
 - **Verified Concrete Firewall Policies (`VerifiedWasmFilter/Policies.lean`, 9 theorems):** Three compiled 6-field policies (HTTPS/SSH TCP allowlist, MTU ceiling + non-zero flags guard, and compound multi-branch VLAN/port/MTU filter) proved to validate, round-trip through the wire format, and match their mathematical predicates for all `(2^32)^6 = 2^192` possible packet headers.
-- **Semantics Lock (`VerifiedWasmFilter/Semantics.lean`, 3 theorems):** Machine-checked `intended_correspondence : formal_claim ↔ paper_claim` locked against `paper/main.tex` (SHA-256: `03f2e61737a7cbfc08193b927ec2f8af925d081e37cb5e3638fa80dee3fedb16`).
+- **Semantics Lock (`VerifiedWasmFilter/Semantics.lean`, 3 theorems):** Machine-checked `intended_correspondence : formal_claim ↔ paper_claim` locked against `paper/main.tex` (SHA-256: `85346cff3b52aaeaa960c5b648575825a1726c7e4cb7e95ed8c564da21e757cf`).
 
 ## Repository Layout
 
@@ -69,7 +70,7 @@ python3 -m unittest discover -s python -v
 If you use this software or its accompanying preprint, please cite it using `CITATION.cff` or the BibTeX entry below.
 
 - **Author:** Benjamin Stanley Frohman ([ORCID: 0009-0006-7068-3718](https://orcid.org/0009-0006-7068-3718))
-- **Zenodo DOI:** To be assigned on Zenodo (v1.0.0)
+- **Zenodo DOI:** [10.5281/zenodo.25690887](https://doi.org/10.5281/zenodo.25690887) (version 1.0.0, December 27, 2026; record [https://zenodo.org/records/25690887](https://zenodo.org/records/25690887)). Concept DOI: [10.5281/zenodo.25690886](https://doi.org/10.5281/zenodo.25690886).
 - **Repository:** [https://github.com/BenFrohman/verified-wasm-packet-filter-lean](https://github.com/BenFrohman/verified-wasm-packet-filter-lean)
 
 ```bibtex
@@ -79,7 +80,9 @@ If you use this software or its accompanying preprint, please cite it using `CIT
   year         = {2026},
   version      = {1.0.0},
   license      = {Apache-2.0},
-  url          = {https://github.com/BenFrohman/verified-wasm-packet-filter-lean}
+  url          = {https://github.com/BenFrohman/verified-wasm-packet-filter-lean},
+  doi          = {10.5281/zenodo.25690887},
+  note         = {Concept DOI: 10.5281/zenodo.25690886}
 }
 ```
 

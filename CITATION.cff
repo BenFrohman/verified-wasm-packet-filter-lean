@@ -6,6 +6,11 @@ version: "1.0.0"
 date-released: "2026-12-27"
 license: Apache-2.0
 repository-code: "https://github.com/BenFrohman/verified-wasm-packet-filter-lean"
+doi: "10.5281/zenodo.25690887"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25690886"
+    description: "Concept DOI for all versions"
 authors:
   - family-names: Frohman
     given-names: Benjamin Stanley
