@@ -1,0 +1,15 @@
+{"version": "1.1.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"url": "https://github.com/leanprover/lean4checker.git",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "6744eac6f57e4df560fed151c0be0686adc85bda",
+   "name": "lean4checker",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "v4.26.0",
+   "inherited": false,
+   "configFile": "lakefile.toml"}],
+ "name": "«verified-wasm-packet-filter-lean»",
+ "lakeDir": ".lake"}

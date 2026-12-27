@@ -1,0 +1,66 @@
+import VerifiedWasmFilter.Syntax
+import VerifiedWasmFilter.Validator
+import VerifiedWasmFilter.VM
+import VerifiedWasmFilter.Safety
+import VerifiedWasmFilter.Policies
+import VerifiedWasmFilter.Semantics
+
+-- Syntax (17 theorems)
+#print axioms VerifiedWasmFilter.decodeUInt16LE_encodeUInt16LE
+#print axioms VerifiedWasmFilter.encodeUInt16LE_decodeUInt16LE
+#print axioms VerifiedWasmFilter.decodeUInt32LE_encodeUInt32LE
+#print axioms VerifiedWasmFilter.encodeUInt32LE_decodeUInt32LE
+#print axioms VerifiedWasmFilter.decodeInstr_encodeInstr
+#print axioms VerifiedWasmFilter.encodeInstr_decodeInstr
+#print axioms VerifiedWasmFilter.decodeInstrs_encodeInstrs
+#print axioms VerifiedWasmFilter.encodeInstrs_decodeInstrs
+#print axioms VerifiedWasmFilter.decodeProgram_encodeProgram
+#print axioms VerifiedWasmFilter.encodeProgram_decodeProgram
+#print axioms VerifiedWasmFilter.decodeProgram_injective
+#print axioms VerifiedWasmFilter.decodeProgram_rejects_short_header
+#print axioms VerifiedWasmFilter.decodeProgram_rejects_bad_magic
+#print axioms VerifiedWasmFilter.decodeProgram_rejects_bad_version
+#print axioms VerifiedWasmFilter.decodeProgram_rejects_trailing_bytes
+#print axioms VerifiedWasmFilter.decodeProgram_length_lt
+#print axioms VerifiedWasmFilter.decodeProgram_rejects_truncated
+
+-- Validator (7 theorems)
+#print axioms VerifiedWasmFilter.checkAllPcs_sound
+#print axioms VerifiedWasmFilter.validateProgram_witness
+#print axioms VerifiedWasmFilter.checkTable_init
+#print axioms VerifiedWasmFilter.checkTable_pc
+#print axioms VerifiedWasmFilter.validateProgram_rejects_empty
+#print axioms VerifiedWasmFilter.stepType_rejects_oob_field
+#print axioms VerifiedWasmFilter.stepType_rejects_stack_overflow
+
+-- VM (1 theorem)
+#print axioms VerifiedWasmFilter.step_pc_strictly_increases
+
+-- Safety (11 theorems)
+#print axioms VerifiedWasmFilter.step_validated_safe
+#print axioms VerifiedWasmFilter.execLoop_validated_terminates
+#print axioms VerifiedWasmFilter.validated_terminates_linear
+#print axioms VerifiedWasmFilter.validated_never_traps
+#print axioms VerifiedWasmFilter.validated_no_trap_reason
+#print axioms VerifiedWasmFilter.execLoop_fuel_independent
+#print axioms VerifiedWasmFilter.validated_fuel_independent
+#print axioms VerifiedWasmFilter.reachable_invariant
+#print axioms VerifiedWasmFilter.validated_stack_bounded
+#print axioms VerifiedWasmFilter.exec_deterministic
+#print axioms VerifiedWasmFilter.wire_roundtrip_exec_safe
+
+-- Policies (9 theorems)
+#print axioms VerifiedWasmFilter.httpsSshAllow_valid
+#print axioms VerifiedWasmFilter.httpsSshAllow_wire_roundtrip
+#print axioms VerifiedWasmFilter.httpsSshAllow_correct
+#print axioms VerifiedWasmFilter.mtuFlagsGuard_valid
+#print axioms VerifiedWasmFilter.mtuFlagsGuard_wire_roundtrip
+#print axioms VerifiedWasmFilter.mtuFlagsGuard_correct
+#print axioms VerifiedWasmFilter.compoundVlan_valid
+#print axioms VerifiedWasmFilter.compoundVlan_wire_roundtrip
+#print axioms VerifiedWasmFilter.compoundVlan_correct
+
+-- Semantics (3 theorems)
+#print axioms VerifiedWasmFilter.formal_claim_proved
+#print axioms VerifiedWasmFilter.intended_correspondence
+#print axioms VerifiedWasmFilter.paper_claim_proved

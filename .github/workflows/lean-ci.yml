@@ -1,0 +1,43 @@
+name: Lean CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean-verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Lean 4 with lean-action
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+
+      - name: Build all Lean targets
+        run: lake build
+
+      - name: Run VerifiedWasmFilter.VerifyAxioms and assert standard axioms only
+        run: |
+          lake env lean VerifiedWasmFilter/VerifyAxioms.lean | tee axiom-audit.log
+          python3 scripts/verify_truth_gate.py --require-locked --axiom-log axiom-audit.log
+
+      - name: External kernel replay with lean4checker
+        run: |
+          for mod in VerifiedWasmFilter.Syntax VerifiedWasmFilter.Validator VerifiedWasmFilter.VM VerifiedWasmFilter.Safety VerifiedWasmFilter.Policies VerifiedWasmFilter.Semantics VerifiedWasmFilter.VerifyAxioms VerifiedWasmFilter; do
+            echo "Replaying $mod with lean4checker..."
+            lake exe lean4checker "$mod"
+          done
+
+      - name: Upload axiom audit receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: axiom-audit-log
+          path: axiom-audit.log

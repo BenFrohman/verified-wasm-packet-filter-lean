@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "VerifiedWasmFilter: A Machine-Checked Lean 4 Binary Parser, Static Bytecode Validator, and Linear-Time Packet Filter Virtual Machine"
+message: "If you use this software or its accompanying paper, please cite it as below."
+type: software
+version: "1.0.0"
+date-released: "2026-12-27"
+license: Apache-2.0
+repository-code: "https://github.com/BenFrohman/verified-wasm-packet-filter-lean"
+authors:
+  - family-names: Frohman
+    given-names: Benjamin Stanley
+    orcid: "https://orcid.org/0009-0006-7068-3718"
+    affiliation: "Independent Researcher"
+keywords:
+  - lean4
+  - formal-verification
+  - webassembly
+  - packet-filter
+  - binary-parser
+  - bytecode-validator

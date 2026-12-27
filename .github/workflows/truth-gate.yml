@@ -1,0 +1,25 @@
+name: Truth Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  truth-gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Lean 4 with lean-action
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+
+      - name: Verify Truth Gate lock, zero-hit wording gate, build, and axioms
+        run: bash scripts/verify-lock.sh

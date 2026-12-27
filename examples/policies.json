@@ -1,0 +1,56 @@
+{
+  "schema": [
+    "protocol",
+    "srcPort",
+    "dstPort",
+    "payloadLen",
+    "flags",
+    "vlanId"
+  ],
+  "sample_packets": [
+    {
+      "label": "https_vlan100",
+      "fields": [
+        6,
+        51234,
+        443,
+        800,
+        2,
+        100
+      ]
+    },
+    {
+      "label": "ssh_vlan200",
+      "fields": [
+        6,
+        51235,
+        22,
+        128,
+        16,
+        200
+      ]
+    },
+    {
+      "label": "udp_jumbo",
+      "fields": [
+        17,
+        53000,
+        443,
+        2000,
+        1,
+        100
+      ]
+    },
+    {
+      "label": "zero_flags",
+      "fields": [
+        6,
+        40000,
+        443,
+        512,
+        0,
+        100
+      ]
+    }
+  ]
+}

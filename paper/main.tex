@@ -1,0 +1,96 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\title{VerifiedWasmFilter: A Machine-Checked Lean 4 Binary Parser, Static Bytecode Validator, and Linear-Time Packet Filter Virtual Machine}
+\author{Benjamin Stanley Frohman\\
+\small Independent Researcher \quad ORCID: \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718}\\
+\small \texttt{frohmanbenjamin@gmail.com}}
+\date{December 27, 2026 \quad (v1.0.0 \;|\; Zenodo DOI: To be assigned on Zenodo)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Packet filters and binary message parsers sit at the outermost trust boundary of operating systems, firewalls, and network proxies. Bugs in binary decoding, bounds checking, or bytecode verification have historically enabled parser confusion, out-of-bounds memory access, and algorithmic denial-of-service attacks. We present \texttt{VerifiedWasmFilter}, a self-contained Lean~4 formalization (toolchain \texttt{leanprover/lean4:v4.26.0}) of a canonical WebAssembly-inspired stack-bytecode packet filter, binary wire parser, static type-and-stack-height validator, and bounded-fuel virtual machine. We prove (i) exact bidirectional wire-format round-trip and strict non-malleability (zero parser confusion, trailing-byte rejection, and truncation rejection), (ii) static validator soundness guaranteeing zero runtime traps across all trap categories, (iii) linear-time termination in at most $L$ steps for any validated program of length $L$, (iv) bounded operand stack memory $\le \mathrm{maxStack}$ across all reachable states, and (v) universal functional correctness of three concrete firewall policies over all $2^{192}$ six-field packet headers. Every theorem depends exclusively on the three standard Lean~4 axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and is independently replayed by \texttt{lean4checker}. A zero-allocation C++17 reference implementation and a Python differential fuzzing suite confirm byte-for-byte agreement across 185 C++17 assertions, 5,000 randomized policy evaluations, and 10,000 mutated, truncated, and fuzzed wire buffers with zero mismatches.
+\end{abstract}
+
+\section{Introduction}
+High-assurance packet filtering began with the BSD Packet Filter (BPF) \cite{mccanne1993bpf}, which restricts filter programs to acyclic control-flow graphs so untrusted bytecode can execute safely inside an operating system kernel. Modern systems extend this paradigm through WebAssembly \cite{haas2017wasm}, whose stack-based bytecode and structured validation model have been mechanized in interactive theorem provers \cite{watt2018mechanising}. In parallel, verified systems software---including CompCert \cite{leroy2009compcert}, seL4 \cite{klein2009sel4}, Proof-Carrying Code \cite{necula1997pcc}, Typed Assembly Language \cite{morrisett1999tal}, Serval \cite{nelson2019serval}, Jitterbug \cite{vangeffen2020jitterbug}, and EverParse \cite{ramananandro2019everparse}---has demonstrated that parser non-malleability and bytecode safety can be certified directly inside a small trusted proof kernel.
+
+\texttt{VerifiedWasmFilter} combines these lines of work into a single, dependency-free Lean~4 \cite{demoura2021lean4} development paired with a fixed-stack C++17 runtime and a Python differential fuzzer. Rather than relying on an external algebraic library, the entire formalization builds directly on Lean~4's core library in seconds and is checked end to end by both \texttt{VerifyAxioms.lean} and external \texttt{lean4checker} kernel replay.
+
+\section{Locked Formal Claim}
+The repository enforces a machine-checked Semantics Lock (\texttt{VerifiedWasmFilter/Semantics.lean}) linking the formal development to the following verbatim claim:
+
+\begin{quote}
+\emph{For the canonical 15-opcode WebAssembly-subset packet-filter wire format, static stack-type validator, and small-step virtual machine defined in \texttt{VerifiedWasmFilter}: (1) \texttt{decodeProgram} is the exact left and right inverse of \texttt{encodeProgram} on all programs with fewer than 65,536 instructions, is strictly injective on valid byte streams, and rejects short headers, bad magic bytes, bad version bytes, trailing bytes, and truncated prefixes; (2) every statically validated program of length $L$ executing on any packet with the declared field count never traps, terminates with an \texttt{.ok} verdict within at most $L$ steps, is independent of excess fuel, and keeps its operand stack height at or below \texttt{maxStack} at every reachable state; and (3) the three compiled firewall policies (HTTPS/SSH allowlist, MTU and flags guard, and compound VLAN/port/MTU filter) pass static validation, round-trip through the canonical wire format, and match their mathematical packet predicates for all six-field \texttt{UInt32} packet headers.}
+\end{quote}
+
+\section{Canonical Binary Wire Format and Parser Theorems}
+The wire format encodes a \texttt{WireProgram} consisting of a 1-byte packet field count \texttt{numFields} and a list of up to $65{,}535$ instructions drawn from 15 opcodes: \texttt{pushConst} (\texttt{0x01}, 4-byte LE \texttt{UInt32}), \texttt{loadField} (\texttt{0x02}, 1-byte \texttt{UInt8}), wrapping arithmetic \texttt{add}/\texttt{sub} (\texttt{0x10}--\texttt{0x11}), unsigned comparisons \texttt{eq}/\texttt{lt}/\texttt{le} (\texttt{0x20}--\texttt{0x22}), boolean connectives \texttt{band}/\texttt{bor}/\texttt{bnot} (\texttt{0x30}--\texttt{0x32}), polymorphic stack operators \texttt{dup}/\texttt{drop} (\texttt{0x40}--\texttt{0x41}), strictly forward conditional branch \texttt{brIf} (\texttt{0x50}, 2-byte LE \texttt{UInt16} offset $\delta \ge 0$ jumping to $\mathrm{pc} + 1 + \delta$), and terminal verdicts \texttt{retAccept}/\texttt{retReject} (\texttt{0x60}--\texttt{0x61}).
+
+Each serialized module begins with the 4-byte WebAssembly magic \texttt{00 61 73 6D}, 4-byte version \texttt{01 00 00 00}, 1-byte \texttt{numFields}, and 2-byte little-endian instruction count, followed by the exact concatenation of encoded instructions with no trailing bytes permitted. In \texttt{VerifiedWasmFilter/Syntax.lean}, we prove:
+\begin{itemize}
+  \item \texttt{decodeProgram\_encodeProgram}: exact round-trip decoding for every program with $|\mathrm{code}| < 65536$.
+  \item \texttt{encodeProgram\_decodeProgram} and \texttt{decodeProgram\_injective}: reverse round-trip and strict non-malleability---no two distinct byte buffers can decode to the same program, eliminating parser confusion in the style of EverParse \cite{ramananandro2019everparse}.
+  \item \texttt{decodeProgram\_rejects\_short\_header}, \texttt{decodeProgram\_rejects\_bad\_magic}, \texttt{decodeProgram\_rejects\_bad\_version}, \texttt{decodeProgram\_rejects\_trailing\_bytes}, and \texttt{decodeProgram\_rejects\_truncated}.
+\end{itemize}
+
+\section{Static Bytecode Validation and VM Safety}
+The static validator (\texttt{VerifiedWasmFilter/Validator.lean}) performs a structurally recursive forward abstract-interpretation pass (\texttt{inferTypes}) computing an exact \texttt{StackType = List ValType} at every reachable program counter, followed by a decidable certificate checker (\texttt{checkTable}) verifying field index bounds, stack capacity $\le \mathrm{maxStack}$, operand types, jump target bounds, and merge-point type equality.
+
+Because every non-terminal instruction advances the program counter strictly forward ($\mathrm{pc}' \ge \mathrm{pc} + 1$, proved in \texttt{step\_pc\_strictly\_increases}), backward jumps and infinite loops are structurally impossible. In \texttt{VerifiedWasmFilter/Safety.lean}, we prove:
+\begin{itemize}
+  \item \texttt{step\_validated\_safe}: single-step type preservation, stack-bound preservation, and trap freedom.
+  \item \texttt{validated\_terminates\_linear}: every validated program of length $L$ terminates with \texttt{.ok v} given any fuel $\ge L$.
+  \item \texttt{validated\_never\_traps} and \texttt{validated\_no\_trap\_reason}: zero runtime traps across all seven \texttt{TrapReason} categories.
+  \item \texttt{validated\_fuel\_independent}: verdicts are invariant for all fuel values $\ge L$.
+  \item \texttt{validated\_stack\_bounded}: every reachable state under the reflexive-transitive relation \texttt{Reachable} satisfies $|\mathrm{stack}| \le \mathrm{maxStack}$.
+  \item \texttt{exec\_deterministic} and \texttt{wire\_roundtrip\_exec\_safe}: deterministic, read-only packet evaluation preserved end to end across wire encoding and decoding.
+\end{itemize}
+
+\section{Verified Concrete Firewall Policies}
+In \texttt{VerifiedWasmFilter/Policies.lean}, we compile and verify three six-field firewall policies over \texttt{[protocol, srcPort, dstPort, payloadLen, flags, vlanId]}:
+\begin{enumerate}
+  \item \textbf{HTTPS/SSH TCP Allowlist} (14 instructions): accepts iff $\mathrm{protocol} = 6 \land (\mathrm{dstPort} = 443 \lor \mathrm{dstPort} = 22)$.
+  \item \textbf{MTU Ceiling \& Non-Zero Flags Guard} (11 instructions): accepts iff $\mathrm{payloadLen} \le 1500 \land \mathrm{flags} \ne 0$.
+  \item \textbf{Compound Multi-Branch VLAN/Port/MTU Policy} (28 instructions): uses short-circuit forward \texttt{brIf} branches to accept iff $\mathrm{vlanId} = 100 \land \mathrm{protocol} = 6 \land (\mathrm{dstPort} = 443 \lor 1024 \le \mathrm{dstPort} < 65535) \land \mathrm{payloadLen} \le 1400$.
+\end{enumerate}
+Each policy is proved in Lean~4 to pass \texttt{validateProgram}, round-trip through \texttt{encodeProgram}/\texttt{decodeProgram}, and match its mathematical specification universally over all $(2^{32})^6 = 2^{192}$ possible packet headers.
+
+\section{Implementation, Differential Fuzzing, and Audit Summary}
+Table~\ref{tab:summary} summarizes the verification artifacts across the Lean~4 kernel, C++17 runtime, and Python differential fuzzing suite.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Layer} & \textbf{Verification Check} & \textbf{Outcome} \\
+\midrule
+Lean 4 (\texttt{v4.26.0}) & Audited theorems in \texttt{VerifyAxioms.lean} & 48/48 standard axioms only \\
+Lean 4 Kernel Replay & External \texttt{lean4checker} on all modules & 8/8 modules PASS \\
+Truth Gate & \texttt{verify-lock.sh --require-locked} & PASS (locked, 0 forbidden words) \\
+C++17 (\texttt{-Wall -Wextra -Werror}) & Fixed-stack runtime unit assertions & 185/185 assertions PASS \\
+Python Test Suite & Policy specs (5,000 packets) + unit tests & 6/6 tests PASS \\
+C++17 vs.\ Python Fuzzing & 10,000 valid/mutated/truncated/random wires & 10,000/10,000 agree (0 mismatches) \\
+\bottomrule
+\end{tabular}
+\caption{End-to-end formal verification and differential testing summary for \texttt{VerifiedWasmFilter} v1.0.0.}
+\label{tab:summary}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,21 @@
+name = "verified-wasm-packet-filter-lean"
+version = "1.0.0"
+defaultTargets = ["VerifiedWasmFilter"]
+
+[[require]]
+name = "lean4checker"
+git = "https://github.com/leanprover/lean4checker.git"
+rev = "v4.26.0"
+
+[[lean_lib]]
+name = "VerifiedWasmFilter"
+roots = [
+  "VerifiedWasmFilter",
+  "VerifiedWasmFilter.Syntax",
+  "VerifiedWasmFilter.Validator",
+  "VerifiedWasmFilter.VM",
+  "VerifiedWasmFilter.Safety",
+  "VerifiedWasmFilter.Policies",
+  "VerifiedWasmFilter.Semantics",
+  "VerifiedWasmFilter.VerifyAxioms"
+]

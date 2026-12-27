@@ -1,0 +1,33 @@
+name: C++17 and Python CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cpp-python-verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build C++17 reference binary with -Wall -Wextra -Werror
+        run: |
+          mkdir -p cpp/build
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror -Icpp/include cpp/tests/test_filter.cpp -o cpp/build/test_filter
+
+      - name: Run C++17 unit assertions
+        run: ./cpp/build/test_filter
+
+      - name: Run Python unit tests and 10,000-case C++17/Python differential fuzz suite
+        run: python3 -m unittest discover -s python -v
