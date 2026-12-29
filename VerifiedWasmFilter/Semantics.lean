@@ -55,7 +55,7 @@ def formal_claim : Prop :=
         .ok (if compoundVlanSpec p0 p1 p2 p3 p4 p5 then .accept else .reject))
 
 /-- Independent, literal Lean 4 transcription of the verbatim English claim in Section 2
-    of `paper/main.tex` (SHA-256: `0057154f994a5508ed09a3220d4f2b15f254bc1cde469aa997d366a32dd1d662`):
+    of `paper/main.tex` (SHA-256: `34c876cf18b73038fa4d7c5e1f30b7c060ca3d42144532f464e2885c4016c621`):
 
     "For the canonical 15-opcode WebAssembly-subset packet-filter wire format, static
     stack-type validator, and small-step virtual machine defined in VerifiedWasmFilter:
