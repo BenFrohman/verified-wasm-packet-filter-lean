@@ -2,11 +2,11 @@ cff-version: 1.2.0
 title: "VerifiedWasmFilter: A Machine-Checked Lean 4 Binary Parser, Static Bytecode Validator, and Linear-Time Packet Filter Virtual Machine"
 message: "If you use this software or its accompanying paper, please cite it as below."
 type: software
-version: "1.0.0"
-date-released: "2026-12-27"
+version: "1.0.1"
+date-released: "2026-12-28"
 license: Apache-2.0
 repository-code: "https://github.com/BenFrohman/verified-wasm-packet-filter-lean"
-doi: "10.5281/zenodo.25690887"
+doi: "10.5281/zenodo.25735343"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25690886"

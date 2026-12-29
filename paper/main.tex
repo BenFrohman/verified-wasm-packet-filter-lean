@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{hyperref}
+\usepackage{seqsplit}
 \usepackage{listings}
 \usepackage{xcolor}
 
@@ -17,7 +18,7 @@
 \author{Benjamin Stanley Frohman\\
 \small Independent Researcher \quad ORCID: \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718}\\
 \small \texttt{frohmanbenjamin@gmail.com}}
-\date{December 27, 2026 \\ \small Version 1.0.0\\ DOI: \href{https://doi.org/10.5281/zenodo.25690887}{10.5281/zenodo.25690887}\\ Concept DOI: \href{https://doi.org/10.5281/zenodo.25690886}{10.5281/zenodo.25690886}}
+\date{December 28, 2026 \\ \small Version 1.0.1\\ DOI: \href{https://doi.org/10.5281/zenodo.25735343}{10.5281/zenodo.25735343}\\ Concept DOI: \href{https://doi.org/10.5281/zenodo.25690886}{10.5281/zenodo.25690886}}
 
 \begin{document}
 \maketitle
@@ -87,9 +88,12 @@ Python Test Suite & Policy specs (5,000 packets) + unit tests & 6/6 tests PASS \
 C++17 vs.\ Python Fuzzing & 10,000 valid/mutated/truncated/random wires & 10,000/10,000 agree (0 mismatches) \\
 \bottomrule
 \end{tabular}
-\caption{End-to-end formal verification and differential testing summary for \texttt{VerifiedWasmFilter} v1.0.0.}
+\caption{End-to-end formal verification and differential testing summary for \texttt{VerifiedWasmFilter} v1.0.1.}
 \label{tab:summary}
 \end{table}
+
+\paragraph{Machine-checked certificate.}
+The Lean~4 development in this repository is certified by a machine-written GitHub Actions kernel certificate produced on commit \texttt{\seqsplit{f93b649481042510a6dc161f3997c6260f4a3ece}}: run \href{https://github.com/BenFrohman/verified-wasm-packet-filter-lean/actions/runs/52425220374}{52425220374}, artifact \texttt{kernel-certificate}. The certificate records 223 theorems, 0 \texttt{sorry}, dependence only on the axiom set $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$ (or on no axioms), and \texttt{leanchecker} replay of 8 of 8 modules with 0 failures. The follow-up commit that adds this paragraph and the version 1.0.1 citation metadata changes only the paper, the citation metadata, and the paper-hash pins of the Truth Gate lock; it changes no Lean theorem or proof.
 
 \bibliographystyle{plain}
 \bibliography{references}
