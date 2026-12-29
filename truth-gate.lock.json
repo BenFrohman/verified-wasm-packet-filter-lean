@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "https://github.com/BenFrohman/verified-wasm-packet-filter-lean",
   "paper_path": "paper/main.tex",
-  "paper_sha256": "85346cff3b52aaeaa960c5b648575825a1726c7e4cb7e95ed8c564da21e757cf",
+  "paper_sha256": "06c3b4b7e4bcecd7d34896594a4236c6a0e60e138db789b737d23927faa792cc",
   "formal_claim_sha256": "a560525aef42387bc5417ae5c41e673c4059f3c1797adabf3f73eb44ccce9b82",
   "paper_claim_sha256": "cf49daaa6856fcdb7165e7c5dab7397645bd5cadeafca1084f6e607202e5bf6c",
   "toolchain": "leanprover/lean4:v4.26.0",
